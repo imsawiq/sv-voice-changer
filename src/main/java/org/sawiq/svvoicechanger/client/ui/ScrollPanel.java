@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.client.gui.components.AbstractWidget;
 import org.sawiq.svvoicechanger.client.ui.compat.StudioGraphics;
+import org.sawiq.svvoicechanger.client.ui.compat.WidgetVisibility;
 
 /**
  * Vertical scrolling for a list of absolutely positioned widgets.
@@ -110,13 +111,13 @@ public final class ScrollPanel {
             boolean inView = y >= this.top && y + widget.getHeight() <= this.bottom;
             if (!inView && !entry.hiddenByScroll) {
                 entry.hiddenByScroll = true;
-                entry.wasVisible = widget.visible;
+                entry.wasVisible = WidgetVisibility.isVisible(widget);
                 entry.wasActive = widget.active;
-                widget.visible = false;
+                WidgetVisibility.setVisible(widget, false);
                 widget.active = false;
             } else if (inView && entry.hiddenByScroll) {
                 entry.hiddenByScroll = false;
-                widget.visible = entry.wasVisible;
+                WidgetVisibility.setVisible(widget, entry.wasVisible);
                 widget.active = entry.wasActive;
             }
         }

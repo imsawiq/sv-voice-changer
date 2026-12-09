@@ -27,6 +27,7 @@ import org.sawiq.svvoicechanger.client.ai.install.EngineFiles;
 import org.sawiq.svvoicechanger.client.compat.ClientScreens;
 import org.sawiq.svvoicechanger.client.ui.compat.CompatScreen;
 import org.sawiq.svvoicechanger.client.ui.compat.StudioGraphics;
+import org.sawiq.svvoicechanger.client.ui.compat.WidgetVisibility;
 
 /**
  * Making a voice of your own without leaving the game, in three steps shown
@@ -197,7 +198,7 @@ public final class AiTrainScreen extends CompatScreen {
                 .bounds(0, 0, SettingsList.CONTROL_WIDTH, WIDGET_HEIGHT)
                 .tooltip(Tooltip.create(Component.translatable("svvoicechanger.ai.train.create.desc")))
                 .build());
-        this.refreshers.add(() -> create.active = create.visible && this.newName != null
+        this.refreshers.add(() -> create.active = WidgetVisibility.isVisible(create) && this.newName != null
                 && !VoiceName.sanitize(this.newName.getValue()).isEmpty());
         if (this.notice != null) {
             Component shown = this.notice;

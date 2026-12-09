@@ -1,7 +1,7 @@
 // Launches a production Fabric client for Minecraft 26.x. The game ships
 // unobfuscated from 26.1 on, so nothing is remapped. See ../README.md.
 plugins {
-    id 'net.fabricmc.fabric-loom' version '1.15.5'
+    id 'net.fabricmc.fabric-loom' version '1.19.7'
 }
 
 def mc = project.property('mc')

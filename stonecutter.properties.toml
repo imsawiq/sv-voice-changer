@@ -230,3 +230,21 @@ mod.mc_compat = "[26.3, 26.4)"
 deps.voicechat_compat = "[2.6.23,)"
 deps.neo_loader = "26.3.0.7-beta"
 deps.voicechat = "neoforge-2.6.23+26.3"
+
+["26.4.x"]
+mod.mc_releases = ["26.4"]
+
+[fabric."26.4.x"]
+mod.mc_compat = "~26.4"
+deps.fabric_loader = "0.20.1"
+deps.voicechat_compat = ">=2.6.27"
+deps.fabric_api = "0.169.2+26.4"
+deps.voicechat = "fabric-2.6.27+26.4"
+deps.voicechat_stub = "2.6.20"
+loomx.loom_version = "1.19-SNAPSHOT"
+
+[neoforge."26.4.x"]
+mod.mc_compat = "[26.4, 26.5)"
+deps.voicechat_compat = "[2.6.27,)"
+deps.neo_loader = "26.4.0.0-beta"
+deps.voicechat = "neoforge-2.6.27+26.4"

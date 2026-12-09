@@ -1,19 +1,28 @@
 package org.sawiq.svvoicechanger.server;
 
+import com.mojang.brigadier.Command;
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
-import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
+import com.mojang.brigadier.suggestion.Suggestions;
+import com.mojang.brigadier.suggestion.SuggestionsBuilder;
 import com.mojang.brigadier.tree.LiteralCommandNode;
 import java.io.IOException;
 import java.util.Arrays;
 import java.util.List;
+import java.util.concurrent.CompletableFuture;
 import net.minecraft.ChatFormatting;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.commands.arguments.GameProfileArgument;
 import net.minecraft.network.chat.Component;
+//? if >=26.4 {
+/*import net.minecraft.commands.arguments.StringArgument;
+import net.minecraft.commands.suggestions.SuggestionProviders;
+*///?} else {
+import com.mojang.brigadier.arguments.StringArgumentType;
+//?}
 import org.sawiq.svvoicechanger.protocol.SharedPreset;
 import org.sawiq.svvoicechanger.protocol.VoiceSourceRule;
 
@@ -36,35 +45,58 @@ public final class VoiceChangerCommand {
 
     public static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
         LiteralArgumentBuilder<CommandSourceStack> command = Commands.literal(NAME)
-                .requires(ServerPermissions::canCommand)
-                .executes(context -> status(context.getSource()))
-                .then(Commands.literal("status").executes(context -> status(context.getSource())))
-                .then(Commands.literal("on").executes(context -> setAllowed(context.getSource(), true)))
-                .then(Commands.literal("off").executes(context -> setAllowed(context.getSource(), false)))
+                .requires(ServerPermissions.commandRequirement())
+                .executes(permitted(context -> status(context.getSource())))
+                .then(Commands.literal("status").executes(permitted(context -> status(context.getSource()))))
+                .then(Commands.literal("on").executes(permitted(context -> setAllowed(context.getSource(), true))))
+                .then(Commands.literal("off").executes(permitted(context -> setAllowed(context.getSource(), false))))
                 .then(Commands.literal("restrict").then(
+                        //? if >=26.4 {
+                        /*Commands.argument(RULE_ARGUMENT, StringArgument.word())
+                                .suggests(SuggestionProviders.serverOnly((server, context, builder) -> suggestRules(builder)))
+                        *///?} else {
                         Commands.argument(RULE_ARGUMENT, StringArgumentType.word())
-                                .suggests((context, builder) -> {
-                                    for (VoiceSourceRule rule : VoiceSourceRule.values()) {
-                                        builder.suggest(rule.configValue());
-                                    }
-                                    return builder.buildFuture();
-                                })
-                                .executes(VoiceChangerCommand::setRestriction)))
+                                .suggests((context, builder) -> suggestRules(builder))
+                        //?}
+                                .executes(permitted(VoiceChangerCommand::setRestriction))))
                 .then(Commands.literal("ai")
-                        .then(Commands.literal("on").executes(context -> setAiVoice(context.getSource(), true)))
-                        .then(Commands.literal("off").executes(context -> setAiVoice(context.getSource(), false))))
+                        .then(Commands.literal("on").executes(permitted(context -> setAiVoice(context.getSource(), true))))
+                        .then(Commands.literal("off").executes(permitted(context -> setAiVoice(context.getSource(), false)))))
                 .then(Commands.literal("mute").then(Commands.argument(PLAYER_ARGUMENT, GameProfileArgument.gameProfile())
-                        .executes(context -> setMuted(context, true))))
+                        .executes(permitted(context -> setMuted(context, true)))))
                 .then(Commands.literal("unmute").then(Commands.argument(PLAYER_ARGUMENT, GameProfileArgument.gameProfile())
-                        .executes(context -> setMuted(context, false))))
-                .then(Commands.literal("mutelist").executes(context -> muteList(context.getSource())))
-                .then(Commands.literal("voices").executes(context -> voices(context.getSource())))
-                .then(Commands.literal("reload").executes(context -> reload(context.getSource())));
+                        .executes(permitted(context -> setMuted(context, false)))))
+                .then(Commands.literal("mutelist").executes(permitted(context -> muteList(context.getSource()))))
+                .then(Commands.literal("voices").executes(permitted(context -> voices(context.getSource()))))
+                .then(Commands.literal("reload").executes(permitted(context -> reload(context.getSource()))));
 
         LiteralCommandNode<CommandSourceStack> node = dispatcher.register(command);
         dispatcher.register(Commands.literal(ALIAS)
-                .requires(ServerPermissions::canCommand)
+                .requires(ServerPermissions.commandRequirement())
                 .redirect(node));
+    }
+
+    /**
+     * Runs the subcommand only for sources allowed to moderate. Usually the node
+     * requirement has already filtered them, but from 26.4 that requirement goes
+     * to the client and can only be a vanilla permission check, so a NeoForge
+     * permission node is checked here instead.
+     */
+    private static Command<CommandSourceStack> permitted(Command<CommandSourceStack> subcommand) {
+        return context -> {
+            if (!ServerPermissions.canCommand(context.getSource())) {
+                context.getSource().sendFailure(Component.literal("You are not allowed to manage the voice changer here."));
+                return 0;
+            }
+            return subcommand.run(context);
+        };
+    }
+
+    private static CompletableFuture<Suggestions> suggestRules(SuggestionsBuilder builder) {
+        for (VoiceSourceRule rule : VoiceSourceRule.values()) {
+            builder.suggest(rule.configValue());
+        }
+        return builder.buildFuture();
     }
 
     // --- Subcommands ---------------------------------------------------------
@@ -116,7 +148,11 @@ public final class VoiceChangerCommand {
      */
     private static int setRestriction(CommandContext<CommandSourceStack> context) {
         CommandSourceStack source = context.getSource();
+        //? if >=26.4 {
+        /*String requested = StringArgument.getString(context, RULE_ARGUMENT);
+        *///?} else {
         String requested = StringArgumentType.getString(context, RULE_ARGUMENT);
+        //?}
 
         VoiceSourceRule rule = VoiceSourceRule.byConfigValue(requested, null);
         if (rule == null) {

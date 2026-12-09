@@ -16,6 +16,7 @@ fabric   26.1     dist/sv-voice-changer-fabric-*+26.1.2.jar
 fabric   26.1.2   dist/sv-voice-changer-fabric-*+26.1.2.jar
 fabric   26.2     dist/sv-voice-changer-fabric-*+26.2.jar
 fabric   26.3     dist/sv-voice-changer-fabric-*+26.3.jar
+fabric   26.4     dist/sv-voice-changer-fabric-*+26.4.jar
 
 neoforge 1.21.1   dist/sv-voice-changer-neoforge-*+1.21.8.jar
 neoforge 1.21.3   dist/sv-voice-changer-neoforge-*+1.21.8.jar
@@ -27,3 +28,4 @@ neoforge 1.21.11  dist/sv-voice-changer-neoforge-*+1.21.11.jar
 neoforge 26.1.2   dist/sv-voice-changer-neoforge-*+26.1.2.jar
 neoforge 26.2     dist/sv-voice-changer-neoforge-*+26.2.jar
 neoforge 26.3     dist/sv-voice-changer-neoforge-*+26.3.jar
+neoforge 26.4     dist/sv-voice-changer-neoforge-*+26.4.jar

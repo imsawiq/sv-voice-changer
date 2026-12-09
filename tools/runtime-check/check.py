@@ -37,6 +37,7 @@ NEOFORGE = {
     "1.21.1": "21.1.233", "1.21.3": "21.3.97", "1.21.4": "21.4.157", "1.21.5": "21.5.98", "1.21.6": "21.6.20-beta",
     "1.21.8": "21.8.54", "1.21.9": "21.9.16-beta", "1.21.10": "21.10.64", "1.21.11": "21.11.44",
     "26.1.2": "26.1.2.82", "26.2": "26.2.0.23-beta", "26.3": "26.3.0.7-beta",
+    "26.4": "26.4.0.0-beta",
 }
 GAME_OPTIONS = ("onboardAccessibility:false\npauseOnLostFocus:false\nsoundCategory_music:0.0\n"
                 "tutorialStep:none\nnarrator:0\n")

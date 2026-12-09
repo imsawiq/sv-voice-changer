@@ -3,6 +3,11 @@ package org.sawiq.svvoicechanger.server;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.server.level.ServerPlayer;
 
+import java.util.function.Predicate;
+//? if >=26.4 {
+/*import net.minecraft.commands.CommandPermissionLevels;
+import net.minecraft.server.permissions.PermissionProviderCheck;
+*///?}
 //? if >=1.21.11 {
 /*import net.minecraft.commands.Commands;
 *///?}
@@ -77,6 +82,22 @@ public final class ServerPermissions {
         //?}
     }
 
+    /**
+     * The requirement on the command node. From 26.4 the server sends it to the
+     * client, so it has to be a vanilla permission check. On NeoForge that check
+     * lets everyone through and {@link #canCommand} runs with the command, so a
+     * permission manager can still hand the command to a non-operator.
+     */
+    public static Predicate<CommandSourceStack> commandRequirement() {
+        //? if >=26.4 && neoforge {
+        /*return PermissionProviderCheck.ALWAYS_PASS.<CommandSourceStack>cast();
+        *///?} elif >=26.4 {
+        /*return Commands.hasPermission(CommandPermissionLevels.LEVEL_GAMEMASTERS);
+        *///?} else {
+        return ServerPermissions::canCommand;
+        //?}
+    }
+
     /** Whether this source may run the moderation command. */
     public static boolean canCommand(CommandSourceStack source) {
         //? if neoforge {
@@ -94,7 +115,9 @@ public final class ServerPermissions {
      * set, so there is no one spelling that works across the supported range.
      */
     private static boolean isOperator(CommandSourceStack source) {
-        //? if >=1.21.11 {
+        //? if >=26.4 {
+        /*return Commands.<CommandSourceStack>hasPermission(CommandPermissionLevels.LEVEL_GAMEMASTERS).test(source);
+        *///?} elif >=1.21.11 {
         /*return Commands.<CommandSourceStack>hasPermission(Commands.LEVEL_GAMEMASTERS).test(source);
         *///?} else {
         return source.hasPermission(OPERATOR_LEVEL);

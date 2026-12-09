@@ -17,6 +17,15 @@ public abstract class CompatScreen extends Screen {
         super(title);
     }
 
+    //? if >=26.4 {
+    /*@Override
+    public void extractRenderState(GuiGraphics context) {
+        StudioGraphics graphics = new StudioGraphics(context, this.font);
+        paintBehindWidgets(graphics);
+        super.extractRenderState(context);
+        paintAboveWidgets(graphics, context.mouseX(), context.mouseY());
+    }
+    *///?} else {
     @Override
     //? if >=26.1 {
     /*public void extractRenderState(GuiGraphics context, int mouseX, int mouseY, float delta) {
@@ -32,6 +41,7 @@ public abstract class CompatScreen extends Screen {
         //?}
         paintAboveWidgets(graphics, mouseX, mouseY);
     }
+    //?}
 
     //? if >=1.21.9 {
     /*@Override

@@ -26,6 +26,7 @@ import org.sawiq.svvoicechanger.client.ai.install.PackageSet;
 import org.sawiq.svvoicechanger.client.compat.ClientScreens;
 import org.sawiq.svvoicechanger.client.ui.compat.CompatScreen;
 import org.sawiq.svvoicechanger.client.ui.compat.StudioGraphics;
+import org.sawiq.svvoicechanger.client.ui.compat.WidgetVisibility;
 import org.sawiq.svvoicechanger.client.ui.widget.RangeSlider;
 
 /**
@@ -452,7 +453,7 @@ public final class AiVoiceScreen extends CompatScreen {
                 () -> ai().hasElevenLabsKey()
                         ? Component.literal(ai().maskedElevenLabsKey() + " ✕")
                         : Component.translatable("svvoicechanger.ai.value.none"));
-        this.labelRefreshers.add(() -> clearKey.active = ai().hasElevenLabsKey() && clearKey.visible);
+        this.labelRefreshers.add(() -> clearKey.active = ai().hasElevenLabsKey() && WidgetVisibility.isVisible(clearKey));
         addOption("svvoicechanger.ai.row.voice", "svvoicechanger.ai.elevenlabs.voice.desc", this::pickElevenLabsVoice,
                 () -> Component.literal(currentVoiceName(EngineKind.ELEVENLABS) + " ▸"));
         addOption("svvoicechanger.ai.row.model", "svvoicechanger.ai.elevenlabs.model.desc", this::cycleElevenLabsModel,
@@ -541,7 +542,7 @@ public final class AiVoiceScreen extends CompatScreen {
                     case INSTALLING -> "svvoicechanger.ai.value.cancel";
                     case INSTALLED -> "svvoicechanger.ai.value.remove";
                 }));
-        this.labelRefreshers.add(() -> main.active = main.visible
+        this.labelRefreshers.add(() -> main.active = WidgetVisibility.isVisible(main)
                 && ai().installer().progress().state() != EngineInstaller.State.UNSUPPORTED);
         this.list.option(Component.translatable("svvoicechanger.ai.install.models"),
                 button("svvoicechanger.ai.button.open", "svvoicechanger.ai.install.models.desc", this::openModelsFolder));
