@@ -1,5 +1,30 @@
 # Changelog
 
+## 1.3.1
+
+### EN
+
+#### Fixed
+- **Training no longer fills the disk.** Once a voice is trained, the clips,
+  features and checkpoints it was trained from are deleted, over a gigabyte
+  per voice. Leftovers from earlier versions go at the next start.
+
+#### Changed
+- **The AI engine can go on another drive.** The install screen has a
+  drive button, and says how much space the engine takes there and how much
+  is free.
+
+### RU
+
+#### Исправлено
+- **Обучение больше не забивает диск.** Когда голос обучен, нарезанные
+  записи, признаки и чекпоинты, из которых он учился, удаляются, а это больше
+  гигабайта на голос. Остатки от прошлых версий уйдут при следующем запуске.
+
+#### Изменено
+- **ИИ-движок можно поставить на другой диск.** На экране установки есть
+  кнопка диска, и там написано, сколько движок займёт и сколько свободно.
+
 ## 1.3.0
 
 ### EN

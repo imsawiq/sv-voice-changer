@@ -59,7 +59,7 @@ These minimums apply to both Fabric and NeoForge. Version 1.3.0 compiles on all 
 2. Open the Simple Voice Chat menu and press the **voice changer button** at the top.
 3. Pick a voice from the grid and set the strength. **Self Listen** plays your own processed voice back so you can hear what everyone else hears.
 4. **J** switches the effect on and off without opening anything. There is a second, unbound key for opening the studio directly; both are in Minecraft's controls.
-5. For an AI voice, open the **AI Voice** tab and press **Free, on my PC**: the mod installs the engine, 0.25 to 2.7 GB depending on your graphics card. Then add voices through **Voices folder**, or train **Your own voice**.
+5. For an AI voice, open the **AI Voice** tab and press **Free, on my PC**: the mod installs the engine on the drive you pick. It downloads 0.25 to 2.7 GB and takes 1.5 to 5.5 GB on disk, depending on your graphics card. Then add voices through **Voices folder**, or train **Your own voice**.
 
 Nothing here needs a server: on a server without the mod, everything except the server policy still works.
 
@@ -154,7 +154,7 @@ The full reference, including the API for other mods, is in [docs/API.md](docs/A
 2. Открой меню Simple Voice Chat и нажми **кнопку войсченджера** сверху.
 3. Выбери голос из сетки и задай силу. **Self Listen** проигрывает тебе твой же обработанный голос — слышно ровно то, что слышат другие.
 4. **J** включает и выключает эффект, ничего не открывая. Есть и вторая клавиша, для открытия студии напрямую, — по умолчанию не назначена; обе лежат в управлении Minecraft.
-5. Для ИИ-голоса открой вкладку **ИИ-голос** и нажми **Бесплатно на моём ПК**: мод сам поставит движок, от 0,25 до 2,7 ГБ в зависимости от видеокарты. Потом добавь голоса через **Папку голосов** или обучи **Свой голос**.
+5. Для ИИ-голоса открой вкладку **ИИ-голос** и нажми **Бесплатно на моём ПК**: мод сам поставит движок на выбранный диск. Скачается от 0,25 до 2,7 ГБ, на диске займёт от 1,5 до 5,5 ГБ, в зависимости от видеокарты. Потом добавь голоса через **Папку голосов** или обучи **Свой голос**.
 
 Сервер для этого не нужен: на сервере без мода работает всё, кроме серверных правил.
 
