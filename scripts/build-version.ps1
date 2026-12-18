@@ -60,12 +60,29 @@ if (-not $NoClean) {
 }
 $Arguments += ":${Project}:buildAndCollect"
 
+# Loom for 26.4 needs Gradle running on Java 25; the mod itself still
+# compiles with the toolchain each version asks for. Gradle and IntelliJ both
+# download JDKs into the user profile, under names that change with the
+# vendor and version, so take whichever 25 is there.
+$Jdk25 = Get-ChildItem -Directory -ErrorAction SilentlyContinue `
+        (Join-Path $HOME ".gradle\jdks"), (Join-Path $HOME ".jdks") |
+    Where-Object { $_.Name -match "(^|[-_])(jdk-?)?25([._-]|$)" -and (Test-Path (Join-Path $_.FullName "bin\java.exe")) } |
+    Select-Object -First 1 -ExpandProperty FullName
+$OldJavaHome = $env:JAVA_HOME
+$OldPath = $env:Path
+
 Write-Host "Building $Project"
 Push-Location $Root
 try {
+    if ($Jdk25) {
+        $env:JAVA_HOME = $Jdk25
+        $env:Path = "$Jdk25\bin;$env:Path"
+    }
     & $Gradle @Arguments
     $ExitCode = $LASTEXITCODE
 } finally {
+    $env:JAVA_HOME = $OldJavaHome
+    $env:Path = $OldPath
     Pop-Location
 }
 
