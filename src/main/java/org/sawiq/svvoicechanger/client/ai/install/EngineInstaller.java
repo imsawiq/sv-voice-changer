@@ -181,6 +181,24 @@ public final class EngineInstaller {
         }
     }
 
+    /**
+     * Installs to another drive from now on. Only before an install: whatever
+     * a failed or cancelled one left in the old folder is deleted, so moving
+     * away from a full drive actually frees it.
+     */
+    public synchronized void moveTo(EngineLocation.Place place) throws IOException {
+        State state = this.progress.state();
+        if (state != State.NOT_INSTALLED && state != State.FAILED) {
+            return;
+        }
+        Path old = EngineFiles.root();
+        if (!old.equals(place.root())) {
+            deleteTree(old);
+            EngineLocation.choose(place);
+        }
+        this.progress = idle();
+    }
+
     /** Deletes the whole engine folder. The caller stops the engine first. */
     public synchronized void uninstall() throws IOException {
         cancel();

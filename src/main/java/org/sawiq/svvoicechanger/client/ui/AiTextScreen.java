@@ -2,6 +2,7 @@ package org.sawiq.svvoicechanger.client.ui;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.function.Supplier;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
@@ -34,9 +35,11 @@ public final class AiTextScreen extends CompatScreen {
     private static final int KEY_PAGE_DOWN = 267;
 
     private final Screen parent;
-    private final Component text;
+    private final Supplier<Component> text;
     private final Component actionLabel;
     private final Runnable action;
+    private Supplier<Component> choiceLabel;
+    private Runnable choiceAction;
     private final List<Line> lines = new ArrayList<>();
     private int scroll;
     private int contentHeight;
@@ -46,11 +49,26 @@ public final class AiTextScreen extends CompatScreen {
      *               returns to {@code parent} afterwards
      */
     public AiTextScreen(Screen parent, Component title, Component text, Component actionLabel, Runnable action) {
+        this(parent, title, () -> text, actionLabel, action);
+    }
+
+    /** @param text asked again after every press of the choice button */
+    public AiTextScreen(Screen parent, Component title, Supplier<Component> text, Component actionLabel, Runnable action) {
         super(title);
         this.parent = parent;
         this.text = text;
         this.actionLabel = actionLabel;
         this.action = action;
+    }
+
+    /**
+     * A button between the action and Back that changes something the text
+     * describes, such as the drive the engine goes on, without leaving.
+     */
+    public AiTextScreen withChoice(Supplier<Component> label, Runnable action) {
+        this.choiceLabel = label;
+        this.choiceAction = action;
+        return this;
     }
 
     @Override
@@ -59,15 +77,28 @@ public final class AiTextScreen extends CompatScreen {
         wrapText();
 
         int gap = 8;
-        int left = this.width / 2 - BUTTON_WIDTH - gap / 2;
+        int count = this.choiceAction == null ? 2 : 3;
+        int width = Math.min(BUTTON_WIDTH, (this.width - 40 - gap * (count - 1)) / count);
+        int x = (this.width - width * count - gap * (count - 1)) / 2;
+        int y = StudioFrame.footerY(this.height);
         addRenderableWidget(Button.builder(this.actionLabel, button -> {
                     this.action.run();
                     onClose();
                 })
-                .bounds(left, StudioFrame.footerY(this.height), BUTTON_WIDTH, WIDGET_HEIGHT)
+                .bounds(x, y, width, WIDGET_HEIGHT)
                 .build());
+        if (this.choiceAction != null) {
+            x += width + gap;
+            addRenderableWidget(Button.builder(this.choiceLabel.get(), button -> {
+                        this.choiceAction.run();
+                        init();
+                    })
+                    .bounds(x, y, width, WIDGET_HEIGHT)
+                    .build());
+        }
+        x += width + gap;
         addRenderableWidget(Button.builder(Component.translatable("gui.back"), button -> onClose())
-                .bounds(left + BUTTON_WIDTH + gap, StudioFrame.footerY(this.height), BUTTON_WIDTH, WIDGET_HEIGHT)
+                .bounds(x, y, width, WIDGET_HEIGHT)
                 .build());
     }
 
@@ -133,7 +164,7 @@ public final class AiTextScreen extends CompatScreen {
         int maxWidth = textWidth();
         int y = 0;
 
-        for (String paragraph : this.text.getString().split("\n")) {
+        for (String paragraph : this.text.get().getString().split("\n")) {
             boolean heading = paragraph.startsWith("# ");
             String body = heading ? paragraph.substring(2) : paragraph;
             if (heading && y > 0) {

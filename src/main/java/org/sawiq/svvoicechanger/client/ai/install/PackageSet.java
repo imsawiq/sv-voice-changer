@@ -16,18 +16,24 @@ import java.util.concurrent.TimeUnit;
  * AMD, Intel or the processor.</p>
  */
 public enum PackageSet {
-    CUDA_13("requirements.txt", 2100),
-    CUDA_12("requirements-cu126.txt", 2700),
-    DIRECTML("requirements-dml.txt", 250);
+    // On disk the packages unpack to well over their download, and the
+    // engine adds about 0.6 GB of its own models on the first start. CUDA 13
+    // is measured from a real install; the other two are scaled from it and
+    // rounded up, so nobody runs out of space halfway.
+    CUDA_13("requirements.txt", 2100, 4500),
+    CUDA_12("requirements-cu126.txt", 2700, 5500),
+    DIRECTML("requirements-dml.txt", 250, 1500);
 
     private static final long NVIDIA_SMI_TIMEOUT_SECONDS = 10L;
 
     private final String requirementsFile;
     private final int downloadMegabytes;
+    private final int diskMegabytes;
 
-    PackageSet(String requirementsFile, int downloadMegabytes) {
+    PackageSet(String requirementsFile, int downloadMegabytes, int diskMegabytes) {
         this.requirementsFile = requirementsFile;
         this.downloadMegabytes = downloadMegabytes;
+        this.diskMegabytes = diskMegabytes;
     }
 
     public String requirementsFile() {
@@ -37,6 +43,11 @@ public enum PackageSet {
     /** Roughly how much the packages download, for telling the player before they agree. */
     public int downloadMegabytes() {
         return this.downloadMegabytes;
+    }
+
+    /** How much space the finished install takes. */
+    public int diskMegabytes() {
+        return this.diskMegabytes;
     }
 
     /** Asks nvidia-smi for the first card's compute capability; DirectML when it cannot be asked. */

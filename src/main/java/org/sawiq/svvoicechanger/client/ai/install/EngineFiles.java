@@ -33,12 +33,9 @@ public final class EngineFiles {
         return os.contains("win") && (arch.equals("amd64") || arch.equals("x86_64"));
     }
 
+    /** In the player's user profile unless they picked another drive, see {@link EngineLocation}. */
     public static Path root() {
-        String localAppData = System.getenv("LOCALAPPDATA");
-        Path base = localAppData != null && !localAppData.isBlank()
-                ? Path.of(localAppData)
-                : Path.of(System.getProperty("user.home"), "AppData", "Local");
-        return base.resolve("VoiceChangerEngine");
+        return EngineLocation.root();
     }
 
     static Path uvExecutable() {
@@ -75,6 +72,11 @@ public final class EngineFiles {
      */
     private static Path playerDirectory() {
         return Path.of(System.getProperty("user.dir")).toAbsolutePath().resolve("voice-changer");
+    }
+
+    /** The engine's working files for each voice it trains, one folder per voice. */
+    static Path trainingDirectory() {
+        return engineDirectory().resolve("cache").resolve("train");
     }
 
     /** The engine's own models folder, from its archive; kept across updates. */

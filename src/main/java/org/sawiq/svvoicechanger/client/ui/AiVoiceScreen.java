@@ -1,6 +1,8 @@
 package org.sawiq.svvoicechanger.client.ui;
 
+import java.io.IOException;
 import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
@@ -22,6 +24,7 @@ import org.sawiq.svvoicechanger.client.ai.engine.EngineKind;
 import org.sawiq.svvoicechanger.client.ai.engine.EngineModel;
 import org.sawiq.svvoicechanger.client.ai.install.EngineFiles;
 import org.sawiq.svvoicechanger.client.ai.install.EngineInstaller;
+import org.sawiq.svvoicechanger.client.ai.install.EngineLocation;
 import org.sawiq.svvoicechanger.client.ai.install.PackageSet;
 import org.sawiq.svvoicechanger.client.compat.ClientScreens;
 import org.sawiq.svvoicechanger.client.ui.compat.CompatScreen;
@@ -553,9 +556,12 @@ public final class AiVoiceScreen extends CompatScreen {
         switch (installer.progress().state()) {
             case NOT_INSTALLED, FAILED -> ClientScreens.open(new AiTextScreen(this,
                     Component.translatable("svvoicechanger.ai.install.title"),
-                    installConsent(installer.packageSet()),
+                    () -> installConsent(installer.packageSet()),
                     Component.translatable("svvoicechanger.ai.install.agree"),
-                    installer::install));
+                    installer::install)
+                    .withChoice(() -> Component.translatable("svvoicechanger.ai.install.drive",
+                                    EngineLocation.current().drive()),
+                            this::installOnNextDrive));
             case INSTALLING -> installer.cancel();
             case INSTALLED -> ClientScreens.open(new AiTextScreen(this,
                     Component.translatable("svvoicechanger.ai.install.remove_title"),
@@ -574,10 +580,35 @@ public final class AiVoiceScreen extends CompatScreen {
      */
     private static Component installConsent(PackageSet packages) {
         PackageSet shown = packages != null ? packages : PackageSet.CUDA_12;
+        EngineLocation.Place place = EngineLocation.current();
         return Component.translatable("svvoicechanger.ai.install.consent",
-                EngineFiles.root().toString(),
+                place.root().toString(),
                 Component.translatable("svvoicechanger.ai.install.packages." + shown.name().toLowerCase(Locale.ROOT)),
-                String.format(Locale.ROOT, "%.1f", shown.downloadMegabytes() / 1000.0D));
+                gigabytes(shown.downloadMegabytes() * 1_000_000L),
+                gigabytes(shown.diskMegabytes() * 1_000_000L),
+                gigabytes(place.freeBytes()),
+                place.drive());
+    }
+
+    private static String gigabytes(long bytes) {
+        return String.format(Locale.ROOT, "%.1f", bytes / 1e9D);
+    }
+
+    /** Cycles through the drives the engine can go on, the default folder first. */
+    private void installOnNextDrive() {
+        List<EngineLocation.Place> places = EngineLocation.places();
+        Path current = EngineLocation.current().root();
+        int index = 0;
+        for (int i = 0; i < places.size(); i++) {
+            if (places.get(i).root().equals(current)) {
+                index = i;
+            }
+        }
+        try {
+            ai().installer().moveTo(places.get((index + 1) % places.size()));
+        } catch (IOException exception) {
+            notifyUser(Component.translatable("svvoicechanger.ai.install.drive_failed", exception.getMessage()));
+        }
     }
 
     private void openModelsFolder() {
