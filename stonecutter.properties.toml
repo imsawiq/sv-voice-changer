@@ -232,7 +232,7 @@ deps.neo_loader = "26.3.0.7-beta"
 deps.voicechat = "neoforge-2.6.23+26.3"
 
 ["26.4.x"]
-mod.mc_releases = ["26.4"]
+mod.mc_releases = ["26.4", "26.4.1"]
 
 [fabric."26.4.x"]
 mod.mc_compat = "~26.4"
